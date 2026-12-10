@@ -1,0 +1,261 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/back05"
+    tools:context=".Activity.RegisterObjectActivity">
+
+
+    <RelativeLayout
+        android:id="@+id/toolbarRl"
+        android:layout_width="match_parent"
+        android:layout_height="?actionBarSize"
+        android:background="@drawable/shape_toolbar02">
+
+        <ImageButton
+            android:id="@+id/backBtn"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginBottom="10dp"
+            android:background="@android:color/transparent"
+            android:padding="10dp"
+            android:src="@drawable/ic_back_white" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerHorizontal="true"
+            android:layout_marginTop="20dp"
+            android:text="CADASTRO DE OBJETO"
+            android:textColor="@color/white"
+            android:textStyle="bold" />
+
+
+    </RelativeLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="100dp"
+        android:layout_marginEnd="20dp">
+
+        <RelativeLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            tools:ignore="ExtraText">
+
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="130dp"
+                android:background="@color/gray03">
+
+                <ImageView
+                    android:id="@+id/imageView_et"
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
+                    android:layout_centerInParent="true"
+                    android:background="@drawable/ic_camera_2" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/imageView_et"
+                    android:layout_centerInParent="true"
+                    android:text="Insira uma imagem do objeto"
+                    android:textColor="@color/purple_700"
+                    android:textSize="12dp"
+                    android:textStyle="bold" />
+
+            </RelativeLayout>
+
+            <TextView
+                android:id="@+id/titleNameObjectTil"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginTop="140dp"
+                android:text="Nome*"
+                android:textSize="10dp"
+                android:textStyle="bold" />
+            //Nome do Item
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/nameObjectTil"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/titleNameObjectTil"
+                app:hintEnabled="false">
+
+                <EditText
+                    android:id="@+id/nameObjectEt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/shape_edittext01"
+                    android:drawablePadding="10dp"
+                    android:hint="Ex.: Controle de PS4, Mouse, etc.."
+                    android:inputType="textPersonName|textCapWords"
+                    android:padding="10dp"
+                    android:textColor="@color/black"
+                    android:textColorHint="@color/gray01" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/titleDescriptionObjectTil"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_below="@+id/nameObjectTil"
+                android:layout_marginTop="10dp"
+                android:text="Descrição*"
+                android:textSize="10dp"
+                android:textStyle="bold" />
+            //Descrição do item
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/descriptionObjectTil"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_below="@id/titleDescriptionObjectTil"
+                app:hintEnabled="false">
+
+                <EditText
+                    android:id="@+id/descriptionObjectEt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/shape_edittext01"
+                    android:drawablePadding="10dp"
+                    android:hint="Ex.: Controle de PS4 com o cabo."
+                    android:inputType="textPersonName|textCapWords"
+                    android:padding="10dp"
+                    android:textColor="@color/black"
+                    android:textColorHint="@color/gray01" />
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/titlePricePerDayObjectTil"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_below="@+id/descriptionObjectTil"
+                android:layout_marginTop="10dp"
+                android:text="Preço por Diária*"
+                android:textSize="10dp"
+                android:textStyle="bold" />
+
+            //Valor da diaria
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/pricePerDayTil"
+                android:layout_width="140dp"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/titlePricePerDayObjectTil"
+                app:hintEnabled="false">
+
+                <EditText
+                    android:id="@+id/pricePerDayEt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/shape_edittext01"
+                    android:drawablePadding="10dp"
+                    android:hint="R$ 1,00"
+                    android:inputType="number"
+                    android:padding="10dp"
+                    android:textColor="@color/black"
+                    android:textColorHint="@color/gray01" />
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/titlePriceFineDayObjectTil"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_below="@+id/descriptionObjectTil"
+                android:layout_marginLeft="170dp"
+                android:layout_marginTop="10dp"
+                android:text="Preço da Multa*"
+                android:textSize="10dp"
+                android:textStyle="bold" />
+
+            //Valor da Multa
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/priceFineADayTil"
+                android:layout_width="140dp"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/titlePriceFineDayObjectTil"
+                android:layout_marginLeft="170dp"
+                app:hintEnabled="false">
+
+                <EditText
+                    android:id="@+id/priceFineADayEt"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/shape_edittext01"
+                    android:drawablePadding="10dp"
+                    android:hint="R$ 1,50"
+                    android:inputType="number"
+                    android:padding="10dp"
+                    android:textColor="@color/black"
+                    android:textColorHint="@color/gray01" />
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/titleCategoryObjectTil"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_below="@+id/pricePerDayTil"
+                android:layout_marginTop="10dp"
+                android:text="Categoria*"
+                android:textSize="10dp"
+                android:textStyle="bold" />
+
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/categoryTil"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginTop="-20dp"
+                android:layout_below="@id/titleCategoryObjectTil"
+                app:hintEnabled="false">
+
+                <TextView
+                    android:id="@+id/categoryEt"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_below="@id/priceFineADayTil"
+                    android:background="@drawable/shape_edittext01"
+                    android:drawableEnd="@drawable/ic_down_gray"
+                    android:drawablePadding="10dp"
+                    android:gravity="center_vertical"
+                    android:hint="Eletronicos e celulares"
+                    android:padding="10dp"
+                    android:textColor="@color/black"
+                    android:textColorHint="@color/gray01"
+                    android:textSize="16sp"
+                    android:enabled="true"/>
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <Button
+                android:id="@+id/createObjectBtn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/categoryTil"
+                android:layout_marginTop="100dp"
+                android:background="@drawable/shape_button01"
+                android:text="CADASTRAR"
+                android:textColor="@color/white"
+                android:textStyle="bold" />
+
+        </RelativeLayout>
+
+    </ScrollView>
+
+
+</RelativeLayout>

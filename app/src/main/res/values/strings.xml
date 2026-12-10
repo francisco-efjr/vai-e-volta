@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Vai&amp;Volta</string>
+    <string name="new_user_signup">Novo Usuário? <b>Cadastre-se</b></string>
+    <string name="profile">Perfil</string>
+    <string name="home">Home</string>
+    <string name="booking">Histórico</string>
+    <string name="logout">Sair</string>
+    <string name="profileName">Nome.....</string>
+    <string name="open">Open</string>
+    <string name="close">Close</string>
+    <string name="changePassword"><b>clique aqui se deseja alterar seu senha</b></string>
+    <string name="contractTerm"><b>Termos de Privacidade</b> e <b>Política de Segurança</b></string>
+</resources>

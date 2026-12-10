@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="130dp"
+    tools:context=".Activity.DashboardUserActivity"
+    android:background="@drawable/shape_toolbar01"
+    android:orientation="vertical">
+
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/profileIv"
+        android:layout_width="79dp"
+        android:layout_height="70dp"
+        android:translationY="30dp"
+        android:src="@drawable/profile_gray"
+        app:shapeAppearanceOverlay="@style/styleRoundedCornersImage"/>
+
+
+    <TextView
+        android:id="@+id/firstNameUser"
+        android:layout_width="145dp"
+        android:layout_height="30dp"
+        android:text="USER"
+        android:layout_marginLeft="90dp"
+        android:textSize="16sp"
+        android:textColor="@color/white"
+        android:textStyle="bold"/>
+
+
+    <TextView
+        android:id="@+id/emailUser"
+        android:layout_width="250dp"
+        android:layout_height="wrap_content"
+        android:text="abc@exemplo.com"
+        android:textColor="@color/white"
+        android:textSize="13sp"
+        android:translationX="90dp"/>
+
+    <ImageView
+        android:layout_width="wrap_content"
+        android:layout_height="19dp"
+        android:background="@drawable/ic_edit_white"
+        android:translationX="240dp"
+        android:translationY="-50dp" />
+
+</LinearLayout>
