@@ -97,6 +97,13 @@ class LocalLoanRepository @Inject constructor(
             if (action !in LoanRules.allowedActions(loan.status, role)) {
                 throw LoanException("Essa ação não está disponível agora. Atualize a tela e confira o status.")
             }
+            val today = clock.todayEpochDay()
+            if (action == LoanAction.APPROVE && loan.startEpochDay < today) {
+                throw LoanException("A data de retirada já passou. Recuse este pedido; a pessoa pode pedir de novo com novas datas.")
+            }
+            if (action == LoanAction.HAND_OVER && loan.endEpochDay < today) {
+                throw LoanException("A data de devolução já passou. Cancele e combine um novo pedido.")
+            }
             if (action == LoanAction.APPROVE) {
                 val clash = loans.holding(loan.itemId).firstOrNull {
                     it.id != loan.id && LoanRules.overlaps(loan.startEpochDay, loan.endEpochDay, it.startEpochDay, it.endEpochDay)

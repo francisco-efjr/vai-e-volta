@@ -72,6 +72,8 @@ class EditItemViewModel @AssistedInject constructor(
 
     /** Fotos importadas nesta edição e ainda não salvas: apagadas se a pessoa desistir. */
     private val pendingPhotos = mutableSetOf<String>()
+    /** Fotos já salvas no anúncio que o dono tirou: só são apagadas do disco depois de salvar. */
+    private val removedSaved = mutableSetOf<String>()
 
     init {
         viewModelScope.launch {
@@ -114,7 +116,7 @@ class EditItemViewModel @AssistedInject constructor(
 
     fun removePhoto(uri: String) {
         _state.update { it.copy(photos = it.photos - uri) }
-        if (pendingPhotos.remove(uri)) photos.delete(uri)
+        if (pendingPhotos.remove(uri)) photos.delete(uri) else removedSaved += uri
     }
 
     fun movePhotoFirst(uri: String) = _state.update { it.copy(photos = listOf(uri) + (it.photos - uri)) }
@@ -125,14 +127,20 @@ class EditItemViewModel @AssistedInject constructor(
         if (s.saving) return
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
-            val id = items.save(
+            val id = try { items.save(
                 currentUser.get(),
                 ItemDraft(
                     id = itemId, title = s.title, description = s.description, categoryId = s.categoryId!!,
                     dailyPriceCents = parseBrlToCents(s.dailyPrice)!!, lateFeeCents = parseBrlToCents(s.lateFee)!!,
                     photos = s.photos, city = s.city,
                 ),
-            )
+            ) } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                _state.update { it.copy(saving = false, message = "Não deu para salvar o anúncio. Tente de novo.") }
+                return@launch
+            }
+            removedSaved.forEach { photos.delete(it) }
+            removedSaved.clear()
             pendingPhotos.clear()
             _state.update { it.copy(saving = false) }
             _saved.emit(id)

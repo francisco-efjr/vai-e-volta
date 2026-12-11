@@ -118,8 +118,13 @@ class EditProfileViewModel @Inject constructor(
         if (!s.isValid) { _state.update { it.copy(showErrors = true) }; return }
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
-            users.updateProfile(currentUser.get(), s.name, s.phone, s.city, s.bio, s.avatar)
-            _done.emit(Unit)
+            val ok = try {
+                users.updateProfile(currentUser.get(), s.name, s.phone, s.city, s.bio, s.avatar); true
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                false
+            }
+            if (ok) _done.emit(Unit) else _state.update { it.copy(saving = false, showErrors = true) }
         }
     }
 }

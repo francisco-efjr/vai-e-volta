@@ -51,7 +51,7 @@ interface ItemDao {
     @Query("$ITEM_CARD WHERE i.active = 1 AND i.ownerId != :userId ORDER BY i.createdAt DESC LIMIT :limit")
     fun observeRecent(userId: String, limit: Int): Flow<List<ItemCard>>
 
-    @Query("$ITEM_CARD WHERE i.active = 1 AND i.categoryId = :categoryId ORDER BY i.createdAt DESC")
+    @Query("$ITEM_CARD WHERE i.active = 1 AND i.ownerId != :userId AND i.categoryId = :categoryId ORDER BY i.createdAt DESC")
     fun observeByCategory(userId: String, categoryId: String): Flow<List<ItemCard>>
 
     @Query(

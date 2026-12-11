@@ -38,7 +38,7 @@ interface ItemRepository {
     suspend fun registerView(itemId: String)
     suspend fun toggleFavorite(userId: String, itemId: String)
     suspend fun save(ownerId: String, draft: ItemDraft): String
-    suspend fun setActive(itemId: String, active: Boolean)
+    suspend fun setActive(userId: String, itemId: String, active: Boolean)
 }
 
 class LocalItemRepository @Inject constructor(
@@ -86,7 +86,9 @@ class LocalItemRepository @Inject constructor(
         return entity.id
     }
 
-    override suspend fun setActive(itemId: String, active: Boolean) {
+    override suspend fun setActive(userId: String, itemId: String, active: Boolean) {
+        val item = items.get(itemId) ?: return
+        require(item.ownerId == userId) { "Só o dono pausa o anúncio" }
         items.setActive(itemId, active)
         items.get(itemId)?.let { sync.itemChanged(it) }
     }

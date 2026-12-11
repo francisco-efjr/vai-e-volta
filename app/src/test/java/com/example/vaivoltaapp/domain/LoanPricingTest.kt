@@ -44,5 +44,19 @@ class LoanPricingTest {
         assertNull(parseBrlToCents("abc"))
     }
 
+    @Test fun `ponto do teclado numerico vale como virgula`() {
+        // Muitos teclados decimais só têm ".": "15.50" é R$ 15,50, não R$ 1.550,00.
+        assertEquals(1550L, parseBrlToCents("15.50"))
+        assertEquals(1550L, parseBrlToCents("15.5"))
+        assertEquals(123400L, parseBrlToCents("1.234")) // 3 dígitos depois do ponto: milhar
+        assertEquals(123456L, parseBrlToCents("1.234,56"))
+    }
+
+    @Test fun `valor absurdo e recusado`() {
+        assertEquals(1_000_000L, parseBrlToCents("10.000,00"))
+        assertNull(parseBrlToCents("10.000,01"))
+        assertNull(parseBrlToCents("99999999999999999999"))
+    }
+
     @Test fun `formata em reais`() = assertEquals("R$ 15,00", 1500L.formatBrl())
 }

@@ -52,5 +52,5 @@ class ItemDetailViewModel @AssistedInject constructor(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ItemDetailUiState())
 
     fun toggleFavorite() = viewModelScope.launch { items.toggleFavorite(currentUser.get(), itemId) }
-    fun setActive(active: Boolean) = viewModelScope.launch { items.setActive(itemId, active) }
+    fun setActive(active: Boolean) = viewModelScope.launch { items.setActive(currentUser.get(), itemId, active) }
 }

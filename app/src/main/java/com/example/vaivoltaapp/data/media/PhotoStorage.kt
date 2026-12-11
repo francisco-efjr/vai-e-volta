@@ -48,7 +48,12 @@ class PhotoStorage @Inject constructor(@ApplicationContext private val context: 
             val out = File(dir, "${UUID.randomUUID()}.jpg")
             out.outputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, 85, it) }
             Uri.fromFile(out).toString()
-        }.getOrNull()
+        }.getOrNull().also { clearCameraCache() }
+    }
+
+    /** A foto da câmera já foi copiada (ou descartada): o temporário em cache/camera não serve mais. */
+    private fun clearCameraCache() {
+        File(context.cacheDir, "camera").listFiles()?.forEach { it.delete() }
     }
 
     fun delete(uri: String) {

@@ -55,11 +55,25 @@ private val brl: NumberFormat = NumberFormat.getCurrencyInstance(Locale.forLangu
 /** 1500 → "R$ 15,00" (com espaço não separável, como o Locale gera). */
 fun Long.formatBrl(): String = brl.format(this / 100.0)
 
-/** "15", "15,5", "15,50", "R$ 15,00" → 1500. Null se não for um valor válido e não negativo. */
+/** Maior valor aceito num campo de preço: R$ 10.000,00. */
+const val MAX_PRICE_CENTS = 1_000_000L
+
+/**
+ * "15", "15,5", "15,50", "R$ 1.234,56" → centavos. Null se inválido, negativo ou acima de [MAX_PRICE_CENTS].
+ * Sem vírgula, um único ponto com até 2 dígitos depois é decimal ("15.50" do teclado numérico);
+ * com 3 dígitos depois é milhar ("1.234").
+ */
 fun parseBrlToCents(input: String): Long? {
-    val clean = input.replace("R$", "").replace(" ", "").replace(" ", "").replace(".", "").replace(",", ".")
+    var clean = input.replace("R$", "").replace(" ", "").replace("\u00A0", "").replace("\u202F", "")
     if (clean.isBlank()) return null
+    clean = if (',' in clean) {
+        clean.replace(".", "").replace(",", ".")
+    } else {
+        val dots = clean.count { it == '.' }
+        if (dots == 1 && clean.substringAfter('.').length <= 2) clean else clean.replace(".", "")
+    }
     val value = clean.toBigDecimalOrNull() ?: return null
     if (value.signum() < 0 || value.scale() > 2) return null
+    if (value > java.math.BigDecimal(MAX_PRICE_CENTS).movePointLeft(2)) return null
     return value.movePointRight(2).toLong()
 }

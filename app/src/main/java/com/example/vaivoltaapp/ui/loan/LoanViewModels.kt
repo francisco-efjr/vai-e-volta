@@ -56,7 +56,9 @@ class LoansViewModel @Inject constructor(currentUser: CurrentUser, loans: LoanRe
     val state: StateFlow<LoansUiState> = currentUser.id.flatMapLatest { uid ->
         combine(loans.borrowed(uid), loans.lent(uid), tab) { b, l, t ->
             // Abre em "Emprestei" quando há pedido esperando resposta.
+            // Decide uma vez só: depois a aba não pula sozinha quando a lista muda.
             val initial = if (l.any { it.loan.status == LoanStatus.REQUESTED }) LoansTab.LENT else LoansTab.BORROWED
+            if (t == null) tab.compareAndSet(null, initial)
             LoansUiState(false, t ?: initial, b.sortedForList(), l.sortedForList(), clock.todayEpochDay())
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LoansUiState())

@@ -8,6 +8,7 @@ import com.example.vaivoltaapp.data.local.ItemEntity
 import com.example.vaivoltaapp.data.local.LoanEntity
 import com.example.vaivoltaapp.data.local.SeedData
 import com.example.vaivoltaapp.data.repository.LoanException
+import com.example.vaivoltaapp.data.repository.LocalItemRepository
 import com.example.vaivoltaapp.data.repository.LocalLoanRepository
 import com.example.vaivoltaapp.data.sync.SyncGateway
 import com.example.vaivoltaapp.domain.LoanAction
@@ -111,6 +112,27 @@ class LoanRepositoryTest {
         kotlinx.coroutines.coroutineScope { repeat(4) { launch(kotlinx.coroutines.Dispatchers.IO) { seed.seedIfEmpty() } } }
         assertEquals(3, fresh.users().count())
         fresh.close()
+    }
+
+    @Test fun nao_aprova_nem_entrega_com_data_vencida() = runBlocking {
+        val a = repo.request("item-01", demo, clock.today, clock.today + 1, "")
+        val b = repo.request("item-02", demo, clock.today + 1, clock.today + 2, "")
+        repo.perform(b, maria, LoanAction.APPROVE)
+        clock.today += 1 // o início de "a" ficou no passado
+        expectError("já passou") { repo.perform(a, maria, LoanAction.APPROVE) }
+        repo.perform(a, maria, LoanAction.DECLINE) // recusar continua possível
+        clock.today += 2 // o fim de "b" ficou no passado
+        expectError("já passou") { repo.perform(b, maria, LoanAction.HAND_OVER) }
+        repo.perform(b, maria, LoanAction.CANCEL)
+        Unit
+    }
+
+    @Test fun so_o_dono_pausa_o_anuncio() = runBlocking {
+        val items = LocalItemRepository(db.items(), db.categories(), db.reviews(), clock, sync)
+        try { items.setActive(joao, "item-01", false); fail("Esperava recusa") } catch (_: IllegalArgumentException) {}
+        assertTrue(db.items().get("item-01")!!.active)
+        items.setActive(maria, "item-01", false)
+        assertEquals(false, db.items().get("item-01")!!.active)
     }
 
     @Test fun estranho_nao_mexe_nem_conversa() = runBlocking {
