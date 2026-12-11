@@ -17,3 +17,6 @@ local.properties
 # Config real do Firebase (nao versionar). O build usa app/google-services.example.json se este nao existir.
 app/google-services.json
 /build
+
+# Kotlin 2.x (cache de sessão do compilador)
+.kotlin/
