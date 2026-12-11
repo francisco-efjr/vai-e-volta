@@ -5,6 +5,7 @@ import androidx.core.net.toUri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -90,10 +91,10 @@ fun LoanDetailRoute(loanId: String, onBack: () -> Unit, onOpenItem: (String) -> 
     LoanDetailScreen(state, onBack, onOpenItem, onChat, viewModel::perform, viewModel::review)
 }
 
-private fun LoanAction.label() = when (this) {
+private fun LoanAction.label(status: LoanStatus? = null) = when (this) {
     LoanAction.APPROVE -> "Aprovar Pedido"
     LoanAction.DECLINE -> "Recusar Pedido"
-    LoanAction.CANCEL -> "Cancelar Empréstimo"
+    LoanAction.CANCEL -> if (status == LoanStatus.REQUESTED) "Cancelar Pedido" else "Cancelar Empréstimo"
     LoanAction.HAND_OVER -> "Confirmar Entrega"
     LoanAction.RETURN -> "Confirmar Devolução"
 }
@@ -146,7 +147,7 @@ fun LoanDetailScreen(
                     state.actions.forEach { action ->
                         val busy = state.working == action
                         val content: @Composable () -> Unit = {
-                            if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(action.label())
+                            if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) else Text(action.label(loan.status))
                         }
                         val mod = Modifier.fillMaxWidth().height(Spacing.touchTarget + 4.dp)
                         when {
@@ -260,18 +261,26 @@ private fun Timeline(state: LoanDetailUiState) {
 @Composable
 private fun Contact(name: String, phone: String, messages: Int, onChat: () -> Unit) {
     val context = LocalContext.current
-    Row(Modifier.padding(horizontal = Spacing.screen), verticalAlignment = Alignment.CenterVertically) {
-        Avatar(name, null, size = 48.dp)
-        Column(Modifier.weight(1f).padding(start = Spacing.md)) {
-            Text(name, style = MaterialTheme.typography.titleSmall)
-            Text(phone, style = MaterialTheme.typography.bodySmall.tabular, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    // Nome e telefone numa linha, ações embaixo: aguenta fonte grande sem quebrar o número.
+    Column(Modifier.padding(horizontal = Spacing.screen)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Avatar(name, null, size = 48.dp)
+            Column(Modifier.weight(1f).padding(start = Spacing.md)) {
+                Text(name, style = MaterialTheme.typography.titleSmall)
+                Text(phone, style = MaterialTheme.typography.bodySmall.tabular, color = MaterialTheme.colorScheme.onSurfaceVariant, softWrap = false)
+            }
         }
-        IconButton(onClick = {
-            runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, ("tel:" + phone.filter { it.isDigit() }).toUri())) }
-        }) { Icon(Icons.Outlined.Call, "Ligar para ${name.substringBefore(' ')}") }
-        FilledTonalButton(onClick = onChat, modifier = Modifier.height(Spacing.touchTarget)) {
-            Icon(Icons.AutoMirrored.Outlined.Chat, null, Modifier.size(18.dp))
-            Text(if (messages > 0) "Conversa ($messages)" else "Conversar", modifier = Modifier.padding(start = Spacing.sm))
+        Row(Modifier.padding(top = Spacing.sm), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            FilledTonalButton(onClick = onChat, modifier = Modifier.weight(1f).heightIn(min = Spacing.touchTarget)) {
+                Icon(Icons.AutoMirrored.Outlined.Chat, null, Modifier.size(18.dp))
+                Text(if (messages > 0) "Conversa ($messages)" else "Conversar", modifier = Modifier.padding(start = Spacing.sm))
+            }
+            OutlinedButton(onClick = {
+                runCatching { context.startActivity(Intent(Intent.ACTION_DIAL, ("tel:" + phone.filter { it.isDigit() }).toUri())) }
+            }, modifier = Modifier.weight(1f).heightIn(min = Spacing.touchTarget)) {
+                Icon(Icons.Outlined.Call, null, Modifier.size(18.dp))
+                Text("Ligar", modifier = Modifier.padding(start = Spacing.sm))
+            }
         }
     }
 }
@@ -309,7 +318,7 @@ private fun ConfirmDialog(action: LoanAction, state: LoanDetailUiState, onDismis
     val total = state.quote?.totalCents?.formatBrl().orEmpty()
     val (title, text, confirmLabel) = when (action) {
         LoanAction.DECLINE -> Triple("Recusar o pedido de $other?", "$other recebe o aviso e pode pedir outras datas.", "Recusar")
-        LoanAction.CANCEL -> Triple("Cancelar este empréstimo?", "As datas voltam a ficar livres. Isso não pode ser desfeito.", "Cancelar Empréstimo")
+        LoanAction.CANCEL -> Triple("${action.label(state.card?.loan?.status)}?", "As datas voltam a ficar livres. Isso não pode ser desfeito.", action.label(state.card?.loan?.status))
         LoanAction.RETURN -> Triple("Confirmar a devolução?", "Confira se o objeto voltou em bom estado. O total fica em $total e o empréstimo é encerrado.", "Confirmar")
         else -> Triple(action.label(), "", "Confirmar")
     }

@@ -1,5 +1,6 @@
 package com.example.vaivoltaapp.ui.loan
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -81,6 +82,8 @@ fun RequestLoanScreen(
     onSend: () -> Unit,
 ) {
     var step by rememberSaveable { mutableStateOf(0) }
+    // Voltar do sistema no passo 2 volta ao calendário, igual à seta da barra.
+    BackHandler(enabled = step == 1) { step = 0 }
     val current by rememberUpdatedState(state)
     val selectable = remember {
         object : SelectableDates {

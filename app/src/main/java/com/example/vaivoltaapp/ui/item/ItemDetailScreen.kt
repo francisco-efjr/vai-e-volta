@@ -96,11 +96,11 @@ fun ItemDetailScreen(
         topBar = {
             TopAppBar(
                 title = {},
-                navigationIcon = { BackButton(onBack) },
+                navigationIcon = { OnPhoto { BackButton(onBack) } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 actions = {
                     if (card != null && !state.isOwner) {
-                        IconToggleButton(
+                        OnPhoto { IconToggleButton(
                             checked = card.isFavorite, onCheckedChange = { onToggleFavorite() },
                             modifier = Modifier.semantics {
                                 contentDescription = "Favoritar"
@@ -111,10 +111,10 @@ fun ItemDetailScreen(
                                 if (card.isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder, null,
                                 tint = if (card.isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                             )
-                        }
+                        } }
                     }
                     if (state.isOwner) {
-                        androidx.compose.material3.IconButton(onClick = onEdit) { Icon(Icons.Outlined.Edit, "Editar anúncio") }
+                        OnPhoto { androidx.compose.material3.IconButton(onClick = onEdit) { Icon(Icons.Outlined.Edit, "Editar anúncio") } }
                     }
                 },
             )
@@ -246,7 +246,7 @@ private fun OwnerControls(active: Boolean, views: Int, onSetActive: (Boolean) ->
             Column(Modifier.weight(1f)) {
                 Text(if (active) "Anúncio ativo" else "Anúncio pausado", style = MaterialTheme.typography.titleSmall)
                 Text(
-                    if (active) "Aparece na busca. ${views} visualizações." else "Ninguém consegue pedir enquanto estiver pausado.",
+                    if (active) "Aparece na busca. ${com.example.vaivoltaapp.ui.common.plural(views, "visualização", "visualizações")}." else "Ninguém consegue pedir enquanto estiver pausado.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -265,4 +265,13 @@ internal fun Stars(rating: Int) {
             )
         }
     }
+}
+
+/** Fundo de superfície atrás dos botões que ficam sobre a foto: garante contraste com qualquer imagem. */
+@Composable
+private fun OnPhoto(content: @Composable () -> Unit) {
+    Surface(
+        shape = CircleShape, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+        modifier = Modifier.padding(horizontal = Spacing.xs),
+    ) { content() }
 }
