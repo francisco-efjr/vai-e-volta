@@ -13,6 +13,7 @@ import com.example.vaivoltaapp.data.sync.SyncGateway
 import com.example.vaivoltaapp.domain.LoanAction
 import com.example.vaivoltaapp.domain.LoanStatus
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -102,6 +103,14 @@ class LoanRepositoryTest {
         expectError("já aprovou outro pedido") { repo.perform(b, maria, LoanAction.APPROVE) }
         repo.perform(b, maria, LoanAction.DECLINE)
         assertEquals(LoanStatus.DECLINED, db.loans().get(b)!!.status)
+    }
+
+    @Test fun semente_concorrente_nao_duplica() = runBlocking {
+        val fresh = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java).build()
+        val seed = SeedData(fresh, clock)
+        kotlinx.coroutines.coroutineScope { repeat(4) { launch(kotlinx.coroutines.Dispatchers.IO) { seed.seedIfEmpty() } } }
+        assertEquals(3, fresh.users().count())
+        fresh.close()
     }
 
     @Test fun estranho_nao_mexe_nem_conversa() = runBlocking {

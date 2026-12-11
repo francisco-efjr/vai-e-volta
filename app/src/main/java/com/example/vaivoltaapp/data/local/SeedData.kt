@@ -4,6 +4,8 @@ import androidx.room.withTransaction
 import com.example.vaivoltaapp.data.AppClock
 import com.example.vaivoltaapp.domain.LoanStatus
 import com.example.vaivoltaapp.domain.PasswordHasher
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -14,8 +16,11 @@ import javax.inject.Singleton
 @Singleton
 class SeedData @Inject constructor(private val db: AppDatabase, private val clock: AppClock) {
 
-    suspend fun seedIfEmpty() {
-        if (db.users().count() > 0) return
+    private val mutex = Mutex()
+
+    /** Idempotente e serializado: o app e o botão "Conta Demo" podem chamar ao mesmo tempo. */
+    suspend fun seedIfEmpty() = mutex.withLock {
+        if (db.users().count() > 0) return@withLock
         db.withTransaction { seed() }
     }
 
