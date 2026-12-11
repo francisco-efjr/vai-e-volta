@@ -1,71 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    >
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Só usado se o Firebase opcional estiver configurado. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
+    <queries>
+        <intent>
+            <action android:name="android.media.action.IMAGE_CAPTURE" />
+        </intent>
+    </queries>
 
     <application
-        android:name=".utils.ApplicationVaieVolta"
-        android:allowBackup="true"
+        android:name=".VaiEVoltaApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.MaterialComponents.Light.NoActionBar">
+        android:enableOnBackInvokedCallback="true"
+        android:theme="@style/Theme.VaiEVolta">
+
         <activity
-            android:name=".Activity.ObjectDetailsLesseeActivity"
-            android:exported="true" />
-        <activity
-            android:name=".Activity.AssignObjectActivity"
-            android:exported="true" />
-        <activity
-            android:name=".Activity.ObjectDetailsLocatorActivity"
-            android:exported="true" />
-        <activity
-            android:name=".Activity.ObjectDetailActivity"
-            android:exported="true" />
-        <activity
-            android:name=".Activity.EditObjectLocatorActivity"
-            android:exported="true" />
-        <activity
-            android:name=".Activity.ObjectListActivity"
-            android:exported="true" />
-        <activity
-            android:name=".Activity.LoanHistoryActivity"
-            android:exported="true" />
-        <activity
-            android:name=".Activity.RegisterObjectActivity"
-            android:exported="true" />
-        <activity
-            android:name=".Activity.ChangePasswordActivity"
-            android:exported="true" />
-        <activity
-            android:name=".Activity.EditProfileActivity"
-            android:exported="true" />
-        <activity
-            android:name=".Activity.CategoryAddActivity"
-            android:exported="true" />
-        <activity
-            android:name=".Activity.DashboardAdminActivity"
-            android:exported="true" />
-        <activity
-            android:name=".Activity.DashboardUserActivity"
-            android:exported="true" />
-        <activity
-            android:name=".Activity.LoginActivity"
-            android:exported="true" />
-        <activity
-            android:name=".Activity.SplashActivity"
-            android:exported="true">
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.VaiEVolta.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".Activity.MainActivity" />
-        <activity
-            android:name=".Activity.RegisterActivity"
-            android:exported="true" />
-    </application>
 
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
 </manifest>
